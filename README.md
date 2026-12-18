@@ -33,7 +33,7 @@ SQLite's `:memory:` database exists only while its connection remains open. Octa
 
 The research starting points are the [Laravel Octane documentation](https://laravel.com/docs/octane) and the [SQLite in-memory database documentation](https://www.sqlite.org/inmemorydb.html). They establish feasibility and the connection constraint; the experiment below must verify the actual configuration.
 
-The proposed [Technical Spike 001](docs/spikes/001-sqlite-in-memory.md) defines the hypotheses, acceptance criteria, scenarios, and evidence to collect. Its implementation will be isolated in [`experiments/sqlite-octane-frankenphp/`](experiments/sqlite-octane-frankenphp/README.md), separate from the production application. It will start with a small synthetic CSV, then check the supplied CSV without changing the original. The experiment will run Octane with FrankenPHP and one worker first. It will check that:
+The proposed [Technical Spike 001](docs/spikes/001-sqlite-in-memory.md) defines the hypotheses, acceptance criteria, scenarios, and evidence to collect. Its implementation will be isolated on the `spike/sqlite-octane-frankenphp` branch in [`experiments/sqlite-octane-frankenphp/`](experiments/sqlite-octane-frankenphp/README.md), separate from the production application. It will start with a small synthetic CSV, then check the supplied CSV without changing the original. The experiment will run Octane with FrankenPHP and one worker in Docker first, using an existing compatible image where possible. It will check that:
 
 1. The worker creates the schema and imports the CSV at startup.
 2. Several real HTTP requests return consistent results without importing the CSV on every request.

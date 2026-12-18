@@ -17,6 +17,7 @@ The [challenge requirements](../requirements/challenge.md) require CSV import wh
 ## Scope
 
 - Run an isolated PHP/Laravel experiment in [`experiments/sqlite-octane-frankenphp/`](../../experiments/sqlite-octane-frankenphp/README.md).
+- Perform the experiment on the dedicated `spike/sqlite-octane-frankenphp` branch. Keep its application, fixtures, commands, and sanitized evidence in the experiment directory. Bring the reviewed findings and ADR back to `main`; decide separately whether any experimental code is suitable for production.
 - Start with a small synthetic CSV, then check loading the original CSV without changing it.
 - Test real HTTP requests with one and multiple workers, concurrent requests, recycling, restarts, and connection recreation.
 - Capture enough configuration, commands, logs, and responses to reproduce each observation.
@@ -40,11 +41,15 @@ Production API implementation, final endpoint and data-model design, comprehensi
 
 ## Proposed test environment
 
-Use the intended WSL2/Docker environment where available. Record the actual host and container environment, PHP, Composer, Laravel, Octane, FrankenPHP, SQLite, Docker, and dependency versions at execution time. Pin the versions used in the experiment and retain the lockfile and runtime configuration with the experimental files. Do not choose version numbers from this proposal without checking compatibility during setup.
+Run the decisive HTTP lifecycle checks with Octane and FrankenPHP inside Docker in the intended WSL2 environment. Start with an existing compatible image and the smallest reproducible container configuration. Add an experimental Dockerfile inside the experiment directory only if the image needs extensions or setup that cannot be expressed simply; do not build the production image during this spike. If Docker is unavailable, a host run may diagnose the issue but cannot establish that the intended containerized runtime works. Mark that criterion inconclusive. Record the actual host and container environment, PHP, Composer, Laravel, Octane, FrankenPHP, SQLite, Docker, image reference, and dependency versions at execution time. Pin the versions used in the experiment and retain the lockfile and runtime configuration with the experimental files. Do not choose version numbers from this proposal without checking compatibility during setup.
 
 Use a dedicated directory for the application, synthetic fixtures, commands or scripts, and sanitized evidence. Keep the original CSV at `data/raw/Movielist.csv` unchanged; make its location configurable for the experiment. Record worker count, recycling threshold, database settings, and any Octane listeners or connection-disconnect behavior. The database must be in memory: verify configuration and inspect for accidental file-backed database creation. A separate CLI migration process cannot establish a worker's private in-memory database; initialization must be tested in the serving lifecycle.
 
-The first synthetic fixture should be small enough to verify expected counts and results by inspection, including at least two distinct producers with repeat wins. Additional fixture variants should cover a changed dataset and invalid input. Define expected observations independently of the implementation before executing the tests. The HTTP endpoint and response shape used for lifecycle probes may be experimental; document them in the evidence so they are not confused with the final API contract. Any diagnostic worker or connection identifiers must remain outside the production response contract.
+Before running the application, create a small synthetic fixture with at least two distinct producers with repeat wins, a changed fixture, and invalid input. Record each fixture's expected row count and probe result by inspection, independently of the implementation. For the supplied CSV, confirm complete loading with an independently checked row count; full award-interval correctness belongs to later API integration tests. The HTTP endpoint and response shape used for lifecycle probes may be experimental; document them in the evidence so they are not confused with the final API contract. Any diagnostic worker or connection identifiers must remain outside the production response contract.
+
+## Execution order and early exit
+
+Run S01, S02, and S05 with one worker in Docker first. These establish whether the basic lifecycle can work. Check the result as soon as these scenarios finish, targeting 30–45 minutes. If startup cannot initialize the worker, requests lose data, or recycling cannot restore it before serving traffic, record the failure and stop this candidate architecture. Do not spend the timebox on concurrency or multiple workers after such a blocker. If the basic lifecycle works, run S06 and S07, then the short S03, S04, and S08 probes. Use bounded requests sufficient to observe each event; do not turn this spike into a load test.
 
 ## Test scenarios
 
@@ -55,25 +60,29 @@ The first synthetic fixture should be small enough to verify expected counts and
 | S03: multiple workers | H04 | Start at least two workers; observe each worker receiving requests and compare results and initialization records. | Every observed worker has complete data and equivalent responses. If worker attribution cannot be established, mark this scenario inconclusive. |
 | S04: concurrency | H05 | Send a bounded batch of simultaneous real HTTP requests; capture status, response, and errors for each. | Every response matches the expected dataset and no database lifecycle error appears. |
 | S05: recycle and restart | H06, H07 | Use a low request threshold to force recycling, then restart the server; record worker changes, initialization events, and responses before and after. | Replacement workers serve complete data without a persistent outage or manual recovery. |
-| S06: dataset change | H07 | Stop the runtime, switch to a second synthetic CSV, restart, and compare with predeclared expected results; then repeat with the supplied CSV. | Results reflect the selected CSV exactly after startup; the original CSV remains unchanged. |
+| S06: dataset change | H07 | Stop the runtime, switch to a second synthetic CSV, restart, and compare with predeclared expected results; then repeat with the supplied CSV. | Results reflect the selected fixtures exactly; the supplied CSV has the independently checked row count; the original remains unchanged. |
 | S07: invalid input | H02, H07 | Start with malformed or unreadable input; record startup and HTTP behavior. | Failure is explicit and observable; no partial or misleading successful response is served. |
-| S08: connection lifecycle | H08, H03 | In the isolated experiment, deliberately close or purge the connection and observe a later real HTTP request and recovery behavior. | The effect is reproducible and either automatically recoverable before a response or documented as an architecture blocker. |
+| S08: connection lifecycle | H08, H03 | Check the chosen Octane configuration for normal connection-disconnect behavior. In the isolated experiment, deliberately close or purge the connection and observe the next real HTTP request. | The effect and next response are recorded. If connection loss is possible in normal operation, the worker recovers before a successful response; otherwise document why the forced action is outside the chosen lifecycle. |
 
 For S03–S05, repeat enough requests to actually observe the intended worker or recycle event; request count alone is not proof. Record if a scenario cannot be exercised in the available environment.
 
 ## Acceptance criteria
 
-The candidate architecture is viable only if S01–S07 pass, S08 has a safe and explainable recovery strategy, the database remains strictly in memory, and the setup is reproducible without disproportionate complexity. Every worker that serves traffic must have complete data; equivalent responses are sufficient for this read-only dataset even if workers hold independent database instances. A scenario that was not observed is **inconclusive**, not passed. If a criterion fails, document the failure and reassess the architecture without changing the challenge requirements.
+The candidate architecture is viable only if S01–S07 pass in the intended Docker runtime, S08 records the forced-disconnection effect and demonstrates recovery if connection loss is possible in normal operation, the database remains strictly in memory, and the setup is reproducible within the timebox without disproportionate complexity. Every worker that serves traffic must have complete data; equivalent responses are sufficient for this read-only dataset even if workers hold independent database instances. No successful response may contain missing or partial data. A scenario that was not observed is **inconclusive**, not passed. A forced connection loss outside the normal configuration is a documented limitation, not automatically a blocker. If a required criterion fails, record the failure and reassess the architecture without changing the challenge requirements. If time expires with a required criterion inconclusive, record the candidate as unvalidated and decide whether one focused follow-up is justified before changing technology.
+
+The spike concludes with one of three outcomes: **viable candidate** (all required criteria observed), **rejected candidate** (a required criterion fails or complexity is disproportionate), or **inconclusive** (evidence is missing). The project owner reviews the evidence and trade-offs before accepting the runtime and initialization strategy in an ADR. A viable spike is evidence for that decision, not approval by itself.
 
 ## Evidence collection
 
-For each scenario, record the date, environment, exact command or script, configuration, input fixture identifier or checksum, expected result, observed result, pass/fail/inconclusive status, and a link to sanitized raw logs or HTTP output. Capture initialization events and worker identifiers where possible. Record request count and concurrency level for S04–S05. Capture startup time and memory use only if readily measurable with the method and conditions stated. Redact tokens, personal data, and machine-specific secrets. Keep logs concise and sufficient for another engineer to repeat the observation.
+For each scenario, record the date, environment and pinned versions, exact command or script, relevant configuration, input fixture identifier or checksum, independently defined expected result, observed result, pass/fail/inconclusive status, and a link to sanitized logs or HTTP output. Capture HTTP status and response, initialization events, and worker identifiers where needed to establish which worker served a request. For S04–S05 record request count and concurrency level; for S08 record the connection action and the next response. Record any manual recovery, timeout, or unexpected import. Capture startup time and memory use only if readily measurable with the method and conditions stated. Redact tokens, personal data, and machine-specific secrets. Keep logs concise and sufficient for another engineer to repeat the observation.
+
+Use one compact results row per scenario: `Scenario | Fixture and expected observation | Command/configuration | Observed HTTP/log evidence | Status | Evidence path`. Save raw evidence in the experiment directory. A passing row must link to the observation that proves its pass condition; a log statement alone does not prove HTTP availability.
 
 Evidence should live with the isolated experiment, with a results summary and links added here after execution. This document currently contains no measured result.
 
 ## Timebox
 
-Plan for two hours: 15 minutes for hypotheses and criteria, 30 minutes for setup, 45 minutes for scenarios, 15 minutes for evidence, and 15 minutes for the ADR draft. This is an estimate, not an observed duration. If a blocker prevents a decisive result, record it and reassess before extending the spike.
+Target an initial one-worker answer in 30–45 minutes; reassess progress after 90 minutes; cap the investigation at two hours. Allocate approximately 10 minutes to fixture expectations and commands, 20 minutes to container setup, 65 minutes to ordered scenarios, 15 minutes to evidence and conclusion, and 10 minutes to an ADR outline. These are estimates, not observed durations. Review S01, S02, and S05 as soon as they finish; a structural blocker triggers an early stop. If setup alone exceeds the early target, record the blocker and continue only while a decisive result remains plausible within the two-hour cap. Do not extend the timebox silently. If the result is inconclusive, identify the single smallest follow-up that could resolve it and estimate that work before proceeding.
 
 ## Results
 
@@ -89,7 +98,7 @@ Pending execution. No runtime or initialization strategy is accepted yet.
 
 ## Next steps
 
-1. Review this proposal and implement the isolated experiment in the dedicated directory.
+1. Implement the isolated experiment on `spike/sqlite-octane-frankenphp` in the dedicated directory, with fixture expectations defined first.
 2. Execute the scenarios against the real Octane/FrankenPHP runtime and attach evidence.
 3. Update the results, limitations, and conclusion here.
 4. Write an ADR covering the chosen runtime and in-memory database lifecycle, alternatives, consequences, and supporting evidence. Keep its status proposed until the decision is reviewed.
