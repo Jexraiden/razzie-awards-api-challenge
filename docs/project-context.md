@@ -10,7 +10,7 @@
 
 The project consists of developing a RESTful API for retrieving nominees and winners of the Worst Picture category of the Golden Raspberry Awards.
 
-The original functional requirements and acceptance criteria are documented in [challenge.md](requirements/challenge.md).
+The functional requirements and acceptance criteria are documented in [challenge.md](requirements/challenge.md).
 
 ## Source Dataset
 
@@ -150,7 +150,7 @@ The following aspects must be evaluated:
 - Data consistency across application workers.
 - Database initialization and data loading.
 - Application restart behavior.
-- Compatibility with the original challenge requirements.
+- Compatibility with the challenge requirements.
 
 The proposed solution must be validated through reproducible experiments before the architecture is finalized.
 
@@ -170,4 +170,4 @@ The next activity is a structured brainstorming session intended to establish:
 - Delivery priorities.
 - Source dataset analysis and data import requirements.
 
-The initial project context provides direction but does not replace the original challenge requirements or subsequent architectural decisions.
+The initial project context provides direction but does not replace the challenge requirements or subsequent architectural decisions.

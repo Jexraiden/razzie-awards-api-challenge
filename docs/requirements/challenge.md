@@ -1,68 +1,48 @@
-# Razzie Awards API Challenge
+# Razzie Awards API Challenge Requirements
 
-## Especificação do Teste
+## Challenge specification
 
-Desenvolva uma API RESTful para possibilitar a leitura da lista de indicados e vencedores da categoria Pior Filme do Golden Raspberry Awards.
+Develop a RESTful API that allows users to read the list of nominees and winners in the Golden Raspberry Awards' Worst Picture category.
 
-## Requisitos do Sistema
+## System requirements
 
-Ler o arquivo CSV dos filmes e inserir os dados em uma base de dados ao iniciar a aplicação.
+Read the movie CSV file and insert its data into a database when the application starts.
 
-## Requisitos da API
+## API requirements
 
-Obter o produtor com maior intervalo entre dois prêmios consecutivos, e o que obteve dois prêmios mais rápido, seguindo a especificação de formato definida adiante.
+Return the producer with the longest interval between two consecutive awards and the producer who received two awards in the shortest interval, following the response format below.
 
-## Requisitos não funcionais do sistema
+## Nonfunctional requirements
 
-1. O web service RESTful deve ser implementado com base no nível 2 de maturidade de
-Richardson;
-2. Devem ser implementados somente testes de integração. Eles devem garantir que os dados obtidos estão de acordo com os dados fornecidos na proposta;
-3. O banco de dados deve estar em memória utilizando um SGBD embarcado (por exemplo:
-H2, SQLite). Nenhuma instalação externa deve ser necessária;
-4. A aplicação deve conter um readme com instruções para rodar o projeto e os testes de integração;
-5. O código-fonte deve ser disponibilizado em um repositório git (Github, Gitlab, Bitbucket, etc).
+1. Implement the RESTful web service at level 2 of the Richardson Maturity Model.
+2. Implement integration tests only. They must ensure that the returned data matches the data supplied in the challenge.
+3. Use an in-memory database with an embedded DBMS, such as H2 or SQLite. No external database installation must be necessary.
+4. Include a README with instructions for running the project and the integration tests.
+5. Make the source code available in a Git repository, such as GitHub, GitLab, or Bitbucket.
 
-## LLMs, agentes e skills (inteligência artificial)
+## LLMs, agents, and skills (artificial intelligence)
 
-1. Para esta vaga, o uso de ferramentas de “inteligência artificial” é obrigatório e será avaliado;
-2. O projeto deve conter no repositório um registro de interações com o agente. Isto pode ser disponibilizado no formato de logs, lista de prompts/skills utilizadas, ou histórico de interações.
-3. A qualidade e desempenho do código serão avaliados nos mesmos critérios de uma revisão de código tradicional.
+1. Use of artificial intelligence tools is mandatory for this role and will be evaluated.
+2. Include a record of interactions with the agent in the repository. This may take the form of logs, a list of prompts or skills used, or an interaction history.
+3. Code quality and performance will be evaluated using the same criteria as a traditional code review.
 
-> Atenção: Na avaliação serão utilizados outros conjuntos de dados com cenários diferentes, portanto é importante garantir a precisão dos resultados independente dos dados de entrada.
+**Important:** Other datasets with different scenarios will be used during evaluation. Results must be accurate regardless of the input data.
 
-## Formato da API
+## API response format
 
-### Intervalo de prêmios
+### Award intervals
 
 ```json
 {
-    "min": [
-        {
-            "producer": "Producer 1",
-            "interval": 1,
-            "previousWin": 2008,
-            "followingWin": 2009
-        },
-        {
-            "producer": "Producer 2",
-            "interval": 1,
-            "previousWin": 2018,
-            "followingWin": 2019
-        }
-    ],
-    "max": [
-        {
-            "producer": "Producer 1",
-            "interval": 99,
-            "previousWin": 1900,
-            "followingWin": 1999
-        },
-        {
-            "producer": "Producer 2",
-            "interval": 99,
-            "previousWin": 2000,
-            "followingWin": 2099
-        }
-    ]
+  "min": [
+    {"producer": "Producer 1", "interval": 1, "previousWin": 2008, "followingWin": 2009},
+    {"producer": "Producer 2", "interval": 1, "previousWin": 2018, "followingWin": 2019}
+  ],
+  "max": [
+    {"producer": "Producer 1", "interval": 99, "previousWin": 1900, "followingWin": 1999},
+    {"producer": "Producer 2", "interval": 99, "previousWin": 2000, "followingWin": 2099}
+  ]
 }
 ```
+
+The values above illustrate the required shape; they are not results calculated from the supplied CSV.
