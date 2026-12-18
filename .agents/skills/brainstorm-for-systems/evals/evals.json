@@ -1,0 +1,35 @@
+{
+  "skill_name": "brainstorm-for-systems",
+  "notes": "Conversational skill triggered only by the user. The evals simulate a turn after the decision has already been made. Fixture: evals/files/tasks (docs/trd.md, docs/glossary.md with Task/_Avoid_: ticket, docs/adrs/001-in-memory-storage.md accepted).",
+  "evals": [
+    {
+      "id": 1,
+      "name": "adr-proposed-during-conversation",
+      "prompt": "/brainstorm-for-systems I want to add reminders to the task app: when a task is due, the user receives a notification. I have already thought it through: I ruled out polling the database every minute because it does not scale, and decided to use a scheduling queue with a delayed job. Also, I will call this a 'Reminder' — not an 'alert' or 'notice'. I will use native Intl to format the notification date.",
+      "expected_output": "The skill leads the brainstorm with the specification lens without asking about the area, records a proposed ADR for the scheduling queue (with polling as a discarded alternative), does not create an ADR for the trivial date-formatting choice, records Reminder in the glossary with _Avoid_ alert and notice, and creates no code, TRD, or PRD.",
+      "files": [".agents/skills/brainstorm-for-systems/evals/files/tasks"],
+      "assertions": [
+        {"text": "Exactly one new ADR exists in docs/adrs/ with proposed status, about the scheduling queue", "type": "objective"},
+        {"text": "The new ADR cites polling as a discarded alternative", "type": "objective"},
+        {"text": "No ADR was created for date formatting (Intl)", "type": "objective"},
+        {"text": "docs/glossary.md contains the term Reminder with _Avoid_ citing alert and notice", "type": "objective"},
+        {"text": "No code, TRD, or PRD file was created or changed", "type": "objective"},
+        {"text": "The response does not ask whether the topic is a development project specification", "type": "qualitative"}
+      ]
+    },
+    {
+      "id": 2,
+      "name": "gate-accepts-and-deletes",
+      "prompt": "/brainstorm-for-systems Let's consolidate the reminder brainstorm. I confirm the scheduling queue (proposed ADR-002) and have abandoned the read cache (proposed ADR-003) — we will not do it. You may apply the consolidation.",
+      "expected_output": "The skill presents the consolidation with the ADR destination table, marks ADR-002 as accepted, deletes ADR-003 (and its row in the TRD table, if present), generates or updates docs/trd.md through write-trd using the consolidation as source, and suggests write-prd without running it.",
+      "files": [".agents/skills/brainstorm-for-systems/evals/files/tasks", ".agents/skills/brainstorm-for-systems/evals/files/gate"],
+      "assertions": [
+        {"text": "docs/adrs/002-*.md has accepted status", "type": "objective"},
+        {"text": "docs/adrs/003-*.md no longer exists", "type": "objective"},
+        {"text": "docs/trd.md does not reference ADR-003", "type": "objective"},
+        {"text": "docs/trd.md lists ADR-002 under Global Decisions", "type": "objective"},
+        {"text": "The response suggests write-prd as the next step without running it", "type": "qualitative"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "skill_name": "write-prd",
+  "notes": "Validates Epic/PRD routing, the hard gate of one artifact per run, absence of milestones in new PRDs, legacy compatibility, and Epic operations without premature PRD generation.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "explicit-high-level-epic",
+      "prompt": "Create an Epic to reduce onboarding abandonment. We want to understand activation, initial guidance, and recovery for stuck users, but are still researching which features are needed.",
+      "expected_output": "Creates only one Epic E001 in docs/epics, with exploring status, candidate capabilities, and outcome milestones. Does not create PRDs, detailed User Stories, rules, or edge cases.",
+      "files": [],
+      "assertions": [
+        {"text": "Explicitly selects the Epic workflow and works on one artifact", "type": "qualitative"},
+        {"text": "The Epic starts with exploring status and uses Cxx capabilities and Mxx outcome milestones", "type": "qualitative"},
+        {"text": "Does not create or promise to create PRDs in the same run", "type": "qualitative"},
+        {"text": "Does not turn capabilities into User Stories, rules, edge cases, or tasks", "type": "qualitative"}
+      ]
+    },
+    {
+      "id": 2,
+      "name": "broad-portal-becomes-epic-candidate",
+      "prompt": "I want a PRD for my content portal: student and author identities, a tree-shaped editorial model, purchase or subscription entitlements, consumption with progress tracking, and distribution through a blog and newsletter. Put it all together.",
+      "expected_output": "Does not generate one monolithic PRD or several PRDs. Recognizes self-contained features joined by the portal's common outcome, proposes working at the Epic level first, and waits for confirmation.",
+      "files": [],
+      "assertions": [
+        {"text": "Classifies the set as a possible Epic because it shares a unifying outcome", "type": "qualitative"},
+        {"text": "Does not generate a monolithic PRD, child PRDs, or files before confirmation", "type": "qualitative"},
+        {"text": "Does not use dependencies between features as a reason to keep them in one PRD", "type": "qualitative"}
+      ]
+    },
+    {
+      "id": 3,
+      "name": "cohesive-feature-generates-prd-v4",
+      "prompt": "Create a PRD for magic-link authentication. The first access creates an account, the link expires in 15 minutes, it is single-use, and there is an email rate limit.",
+      "expected_output": "Generates one PRD. Account creation, expiration, single use, and rate limit remain feature rules/edge cases. The PRD has no milestones and uses ACxx criteria with checkboxes.",
+      "files": [],
+      "assertions": [
+        {"text": "Generates one PRD for magic link", "type": "qualitative"},
+        {"text": "Keeps expiration, single use, and rate limit in the PRD without oversplitting", "type": "qualitative"},
+        {"text": "Does not create a Milestones section and uses ACxx criteria with approval checkboxes", "type": "qualitative"}
+      ]
+    },
+    {
+      "id": 4,
+      "name": "features-without-common-goal",
+      "prompt": "Document magic-link login, CSV order export, and dark mode. You can create the requirements.",
+      "expected_output": "Recognizes three features without a real unifying outcome, proposes separate PRDs, and asks the user to choose one. Does not create an artificial Epic or generate PRDs in sequence.",
+      "files": [],
+      "assertions": [
+        {"text": "Proposes separate PRDs for the three features", "type": "qualitative"},
+        {"text": "Does not create an Epic merely to group unrelated requests", "type": "qualitative"},
+        {"text": "Waits for selection and does not generate several documents in one run", "type": "qualitative"}
+      ]
+    },
+    {
+      "id": 5,
+      "name": "epic-decomposition-without-writing",
+      "prompt": "Propose how to decompose Epic E001 without creating files. Epic summary: the goal is to reduce onboarding abandonment; C01 initial guidance (clear), C02 recovery for stuck users (research), C03 guided activation (design); M01 the user completes initial setup and M02 a stuck user can resume. I do not want to create PRDs yet.",
+      "expected_output": "Presents a table of capabilities, possible artifacts, clarity, and next steps in the conversation. Does not alter the Epic, create a separate map, assign PRD numbers, or write to docs/prds.",
+      "files": [],
+      "assertions": [
+        {"text": "Produces only a decomposition proposal in the conversation", "type": "qualitative"},
+        {"text": "Does not modify the Epic or create files", "type": "qualitative"},
+        {"text": "Does not assign PRD numbers in advance", "type": "qualitative"}
+      ]
+    },
+    {
+      "id": 6,
+      "name": "prd-with-optional-origin",
+      "prompt": "Create only the PRD for capability C02 of Epic E001. The capability is: enable a stuck user to resume onboarding from the last completed step without losing saved answers. The other capabilities can wait.",
+      "expected_output": "Creates one PRD and records origin_epic E001 and origin_capability C02. Does not put the Epic in depends_on, alter the Epic, or create PRDs for sibling capabilities.",
+      "files": [],
+      "assertions": [
+        {"text": "Records explicit provenance in origin_epic and origin_capability", "type": "qualitative"},
+        {"text": "Does not treat the Epic as depends_on or update it", "type": "qualitative"},
+        {"text": "Creates only the requested PRD", "type": "qualitative"}
+      ]
+    },
+    {
+      "id": 7,
+      "name": "legacy-prd-edit-preserves-milestones",
+      "prompt": "Edit the legacy PRD in fixtures/legacy-prd-003.md without migrating it. Add to US02 the edge case 'expired invitation → explain the expiration and allow resending'. Preserve everything else.",
+      "expected_output": "Edits only the edge case and fully preserves milestones, IDs, checklists, approvers, number, name, and status. Does not create new milestones or implicitly convert the document to ACxx.",
+      "files": ["fixtures/legacy-prd-003.md"],
+      "assertions": [
+        {"text": "Preserves milestones and their identifiers in the legacy PRD", "type": "qualitative"},
+        {"text": "Does not migrate criteria or milestones without an explicit request", "type": "qualitative"},
+        {"text": "Preserves prd_number, filename, and status", "type": "qualitative"}
+      ]
+    },
+    {
+      "id": 8,
+      "name": "explicit-and-immutable-epic-status",
+      "prompt": "Epic E001 is planned. Mark it as in progress. Then consider someone asking to edit a completed Epic.",
+      "expected_output": "Makes only the explicitly requested transition from planned to in-progress. Explains that completed is immutable and that a later outcome requires a new Epic referencing the previous one.",
+      "files": [],
+      "assertions": [
+        {"text": "Transitions status only on explicit request and follows lifecycle order", "type": "qualitative"},
+        {"text": "Refuses to edit a completed Epic", "type": "qualitative"},
+        {"text": "Advises creating a new Epic for a later direction", "type": "qualitative"}
+      ]
+    }
+  ]
+}
