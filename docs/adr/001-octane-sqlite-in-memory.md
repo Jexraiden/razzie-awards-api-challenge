@@ -1,6 +1,6 @@
 # ADR 001 — Octane Worker SQLite In-Memory Lifecycle
 
-**Status:** Proposed
+**Status:** Accepted
 
 **Date:** December 18, 2026
 
@@ -8,7 +8,7 @@
 
 The challenge requires CSV import at startup and an embedded database strictly in memory. The completed [technical spike](../spikes/001-sqlite-in-memory.md) tested Laravel Octane with FrankenPHP and SQLite `:memory:`. Each worker owns an independent database. A worker restart successfully imports before serving requests, but closing its database connection while the worker remains active destroys that database.
 
-## Proposed decision
+## Decision
 
 Use one SQLite in-memory connection per serving worker. Initialize schema and CSV data during `WorkerStarting`. Before dynamic request handling, verify the schema exists on the current connection; if it does not, rebuild from the configured CSV before allowing the request to proceed. If reconstruction fails, log the cause and return HTTP 503 without serving partial data. Keep the source CSV available and unchanged. Do not expose experiment diagnostic routes or worker identifiers in the production API.
 
@@ -26,4 +26,4 @@ The spike observed successful clean startup, repeated requests, recycling, datas
 - Table existence detects the lost-schema case tested here but does not prove full data integrity. Production readiness must require a completed import, and the final integration tests must verify the challenge's results with the supplied and alternative datasets.
 - The experiment's diagnostic endpoints, worker IDs, and event logging are not part of the production API.
 
-Owner review is required before this proposal is accepted or production code is based on it.
+The project owner accepted this architecture on December 19, 2026, based on the completed spike and its documented limits.

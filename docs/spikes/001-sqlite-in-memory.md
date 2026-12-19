@@ -4,7 +4,7 @@
 
 **Execution:** Completed December 18, 2026
 
-**Architecture decision:** Pending
+**Architecture decision:** Accepted on December 19, 2026 ([ADR 001](../adr/001-octane-sqlite-in-memory.md))
 
 ## Objective
 
@@ -89,13 +89,12 @@ The diagnostic endpoint checks counts only, not final award-interval calculation
 
 ## Conclusion
 
-The candidate is viable for the observed scenarios after adding pre-request recovery. S01–S08 now have passing observations, including controlled connection loss and failed recovery input. This does not approve the architecture; the proposed ADR requires owner review. Diagnostic routes and instrumentation must not enter the production API.
+The candidate is viable for the observed scenarios after adding pre-request recovery. S01–S08 now have passing observations, including controlled connection loss and failed recovery input. The project owner accepted the architecture on December 19, 2026, in ADR 001. Diagnostic routes and instrumentation must not enter the production API.
 
 ## Next steps
 
-1. Review the completed evidence and the [proposed ADR](../adr/001-octane-sqlite-in-memory.md). Accept or revise the architecture explicitly.
-2. Use the architectural decision to finalize the TRD and optional system design before production implementation.
-3. Implement the production API and integration tests separately from the experimental diagnostic application.
+1. Use the accepted [ADR 001](../adr/001-octane-sqlite-in-memory.md) to finalize the TRD and optional system design before production implementation.
+2. Implement the production API and integration tests separately from the experimental diagnostic application.
 
 ## Related documents
 
