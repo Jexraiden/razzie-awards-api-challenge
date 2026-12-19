@@ -9,7 +9,7 @@ A decision deserves an ADR when it is **durable, broad in impact, and costly to 
 | Characteristic | ADR? |
 | --- | --- |
 | Outlives the feature, affects other features or the system, costly to reverse | ✅ ADR (`docs/adrs/`) |
-| Local to the feature and hard to reverse | ❌ slice PLAN (`.sdd/`, via `sdd-especificar`) |
+| Local to the feature and hard to reverse | ❌ slice PLAN (`.sdd/`, via `sdd-specify`) |
 | Local to the feature and reversible | ❌ no record — decide while building |
 
 ADR examples: database choice, authentication strategy, architectural pattern (hexagonal, event-driven), foundational library, API convention.
