@@ -11,6 +11,7 @@ This document records the global technical direction for the production Razzie A
 | Main framework | Laravel 13, following the tested spike framework line |
 | Database | Embedded SQLite, strictly in memory |
 | Build tools | Docker Compose for local execution; a production image is not yet defined |
+| CI | Planned GitHub Actions pull request checks using the local Compose service; not yet implemented |
 | Package manager | Composer; exact production dependency versions will be locked in `app/composer.lock` |
 
 The spike's observed versions and commands are recorded in its [evidence summary](../experiments/sqlite-octane-frankenphp/evidence/summary.md). Its application and lockfile are experimental inputs, not the production application.
@@ -72,6 +73,7 @@ No external API or infrastructure service is required to serve requests. The ver
 | Strategy | Integration tests only; exercise HTTP behavior and imported data. Use real HTTP runtime checks for lifecycle-sensitive changes. |
 
 The production application's exact container test command will be documented after its Compose configuration exists.
+The [Compose and CI stage plan](engineering/compose-and-ci-stage-plan.md) defines the implementation order and evidence required before these commands can be recorded as verified.
 
 ### Code style
 

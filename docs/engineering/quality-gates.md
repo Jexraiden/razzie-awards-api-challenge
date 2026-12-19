@@ -1,6 +1,7 @@
 # Quality Gates
 
 The stage plan selects relevant checks from this matrix and states why any check is inapplicable. Exact commands are added after the production application and CI workflow exist; successful execution must never be inferred from a plan.
+The [Compose and CI stage plan](compose-and-ci-stage-plan.md) assigns the initial runtime and automation work. Its CI checks are planned controls until a workflow run provides evidence.
 
 | Control | Local reviewer | Pull request CI | Owner |
 | --- | --- | --- | --- |

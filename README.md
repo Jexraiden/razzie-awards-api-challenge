@@ -1,5 +1,7 @@
 # Razzie Awards API Challenge
 
+> **Current implementation handoff:** [Compose and CI stages](docs/engineering/compose-and-ci-stage-plan.md). The production application and CI are not yet implemented; commands in the stage plan are acceptance targets, not verified run instructions.
+
 This repository is the starting point for a backend technical challenge: build a RESTful API for reading Worst Picture nominees and winners from the Golden Raspberry Awards and identifying the producers with the shortest and longest intervals between consecutive wins.
 
 The application has not been implemented yet. This README records the required behavior, the planned engineering approach, and the technical question that must be resolved before the runtime architecture is finalized. It will be updated as the project is built and verified.
