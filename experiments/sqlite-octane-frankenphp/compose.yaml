@@ -1,0 +1,26 @@
+services:
+  spike:
+    build: .
+    working_dir: /app
+    volumes:
+      - ./app:/app
+      - ./fixtures:/fixtures:ro
+      - ../../data/raw:/source:ro
+    environment:
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      APP_ENV: local
+      APP_DEBUG: 'true'
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      SESSION_DRIVER: array
+      CACHE_STORE: array
+      LOG_CHANNEL: stderr
+      SPIKE_CSV: ${SPIKE_CSV:-/fixtures/small.csv}
+    ports:
+      - '127.0.0.1:8088:8088'
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:8088/probe']
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    command: php artisan octane:start --server=frankenphp --host=0.0.0.0 --port=8088 --workers=${SPIKE_WORKERS:-1} --max-requests=${SPIKE_MAX_REQUESTS:-500}
