@@ -1,8 +1,8 @@
 # Technical Spike 001 — SQLite In-Memory Lifecycle with Laravel Octane and FrankenPHP
 
-**Status:** Proposed
+**Status:** Completed — viable candidate in the tested environment
 
-**Execution:** Pending
+**Execution:** Completed December 18, 2026
 
 **Architecture decision:** Pending
 
@@ -69,7 +69,7 @@ The candidate architecture is viable only if S01–S07 pass, S08 has a safe and 
 
 For each scenario, record the date, environment, exact command or script, configuration, input fixture identifier or checksum, expected result, observed result, pass/fail/inconclusive status, and a link to sanitized raw logs or HTTP output. Capture initialization events and worker identifiers where possible. Record request count and concurrency level for S04–S05. Capture startup time and memory use only if readily measurable with the method and conditions stated. Redact tokens, personal data, and machine-specific secrets. Keep logs concise and sufficient for another engineer to repeat the observation.
 
-Evidence should live with the isolated experiment, with a results summary and links added here after execution. This document currently contains no measured result.
+The [evidence summary](../../experiments/sqlite-octane-frankenphp/evidence/summary.md) records the environment, inputs, commands, expected results, observations, and limitations. Generated worker events remain in the experiment's local log file.
 
 ## Timebox
 
@@ -77,23 +77,25 @@ Plan for two hours: 15 minutes for hypotheses and criteria, 30 minutes for setup
 
 ## Results
 
-Pending execution. Do not mark hypotheses or scenarios as passed without recorded evidence.
+S01, S02, and S05 passed in the isolated Docker experiment on December 18, 2026, using `fixtures/small.csv` (four rows, four winners), one worker, and a three-request recycle threshold for S05. Worker IDs changed after requests 3 and 6 while counts remained correct; the initialization event file recorded one import per observed worker ID. A container restart produced a new worker ID and a complete first response.
+
+S06 passed for the changed fixture (two rows, one winner) and supplied CSV (206 rows, 42 winners). S07 passed for malformed and missing CSV paths: the worker could not start and no successful HTTP response was served. S03 observed two worker IDs, each with four rows and four winners. S04 sent 16 simultaneous HTTP requests; all returned the same expected counts across both workers.
+
+S08 initially failed: after deliberate `DB::disconnect('sqlite')`, the next request returned HTTP 500 because the new in-memory connection had no schema. After adding a pre-request schema check and reuse of the startup importer, S08 passed: the first request after disconnection returned HTTP 200 with complete data and a `recovered` event for the same worker. Recovery also worked for an observed worker with two workers configured. With a temporarily invalid recovery CSV, the request returned HTTP 503 without partial data; restoring the fixture let the same worker recover and return HTTP 200. Commands and observations are in the [experiment README](../../experiments/sqlite-octane-frankenphp/README.md).
 
 ## Limitations
 
-Pending execution. State any untested worker, operating-system, concurrency, or connection behavior here when results are recorded. A successful local run does not by itself establish behavior in every deployment environment.
+The diagnostic endpoint checks counts only, not final award-interval calculations. The concurrent batch was limited to 16 requests in this Docker environment. A local pass does not establish behavior in every deployment environment. Worker PIDs may be reused during FrankenPHP recycling, so worker IDs provide attribution. A schema check now runs on every dynamic request. Five normal HTTP requests after the change took 2.80–3.08 ms each by curl `time_total`; this is only a local sample, not a controlled before/after benchmark.
 
 ## Conclusion
 
-Pending execution. No runtime or initialization strategy is accepted yet.
+The candidate is viable for the observed scenarios after adding pre-request recovery. S01–S08 now have passing observations, including controlled connection loss and failed recovery input. This does not approve the architecture; the proposed ADR requires owner review. Diagnostic routes and instrumentation must not enter the production API.
 
 ## Next steps
 
-1. Review this proposal and implement the isolated experiment in the dedicated directory.
-2. Execute the scenarios against the real Octane/FrankenPHP runtime and attach evidence.
-3. Update the results, limitations, and conclusion here.
-4. Write an ADR covering the chosen runtime and in-memory database lifecycle, alternatives, consequences, and supporting evidence. Keep its status proposed until the decision is reviewed.
-5. Use the validated findings to finalize the TRD and system design before production implementation.
+1. Review the completed evidence and the [proposed ADR](../adr/001-octane-sqlite-in-memory.md). Accept or revise the architecture explicitly.
+2. Use the architectural decision to finalize the TRD and optional system design before production implementation.
+3. Implement the production API and integration tests separately from the experimental diagnostic application.
 
 ## Related documents
 
