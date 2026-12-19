@@ -12,7 +12,7 @@ This document records the global technical direction for the production Razzie A
 | Database | Embedded SQLite, strictly in memory |
 | Build tools | Docker Compose for local execution; a production image is not yet defined |
 | CI | Planned GitHub Actions pull request checks using the local Compose service; not yet implemented |
-| Package manager | Composer; exact production dependency versions will be locked in `app/composer.lock` |
+| Package manager | Composer; application dependency versions are locked in `app/composer.lock` |
 
 The spike's observed versions and commands are recorded in its [evidence summary](../experiments/sqlite-octane-frankenphp/evidence/summary.md). Its application and lockfile are experimental inputs, not the production application.
 
@@ -72,7 +72,7 @@ No external API or infrastructure service is required to serve requests. The ver
 | Minimum coverage | Not defined |
 | Strategy | Integration tests only; exercise HTTP behavior and imported data. Use real HTTP runtime checks for lifecycle-sensitive changes. |
 
-The production application's exact container test command will be documented after its Compose configuration exists.
+The local container integration command is `docker compose run --rm --no-deps app php artisan test --no-ansi`. Formatting uses `docker compose run --rm --no-deps app ./vendor/bin/pint --test`; static analysis uses `docker compose run --rm --no-deps app ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G`. These commands use the Stage 1 Compose service and were executed for that stage. The image contains development dependencies because the same service is used for local and later CI checks; it is not a production deployment image.
 The [Compose and CI stage plan](engineering/compose-and-ci-stage-plan.md) defines the implementation order and evidence required before these commands can be recorded as verified.
 
 ### Code style

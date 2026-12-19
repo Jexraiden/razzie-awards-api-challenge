@@ -1,0 +1,14 @@
+.git
+.agents
+.sdd
+.env
+.env.*
+!app/.env.example
+app/.env
+app/vendor
+app/node_modules
+app/storage/logs/*
+app/storage/framework/cache/*
+experiments
+docs
+README.md
