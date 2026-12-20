@@ -7,6 +7,8 @@ use RuntimeException;
 
 class MovieDatabase
 {
+    public function __construct(private readonly ProducerNames $producerNames) {}
+
     public function ready(): bool
     {
         return DB::connection('sqlite')->getSchemaBuilder()->hasTable('movies');
@@ -43,10 +45,7 @@ class MovieDatabase
                     ! in_array($cells[4], ['', 'yes'], true)) {
                     throw new RuntimeException('Invalid movie CSV row');
                 }
-                $producers = preg_split('/\s*,\s*(?:and\s+)?|\s+and\s+/u', $cells[3]);
-                if ($producers === false || count($producers) === 0 || count(array_filter($producers, fn ($name) => trim($name) === '')) !== 0) {
-                    throw new RuntimeException('Invalid movie producers');
-                }
+                $this->producerNames->parse($cells[3]);
                 $movies[] = [
                     'year' => (int) $cells[0], 'title' => $cells[1], 'studios' => $cells[2],
                     'producers' => $cells[3], 'winner' => $cells[4],

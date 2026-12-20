@@ -1,6 +1,6 @@
 # Razzie Awards API Challenge
 
-This repository contains the first runnable local application stage. It serves imported movie records from a worker-local SQLite database in memory. The award-interval endpoint and remaining resources belong to later stages. A pull request CI workflow is present but has not yet been verified on GitHub Actions.
+This repository serves imported movie records and producer award intervals from a worker-local SQLite database in memory. Dedicated nominee and winner resources belong to later stages.
 
 ## Requirements
 
@@ -14,7 +14,7 @@ docker compose up -d --wait --wait-timeout 120
 docker compose port app 8080
 ```
 
-Use the host and port printed by the last command for `GET /ready` and `GET /api/movies`. Compose publishes only on loopback, with an ephemeral host port. The selected CSV defaults to `/data/Movielist.csv` inside the container. To select another file, place it in `data/raw/` and set `MOVIES_CSV=/data/name.csv` for Compose commands. Each worker imports the complete CSV at startup. The service becomes healthy after the readiness route can read the imported database.
+Use the host and port printed by the last command for `GET /ready`, `GET /api/movies`, and `GET /api/producers/award-intervals`. The interval endpoint returns `min` and `max` arrays containing every producer interval tied for the global minimum or maximum. Entries contain `producer`, `interval`, `previousWin`, and `followingWin`, ordered by producer name and then winning years. Compose publishes only on loopback, with an ephemeral host port. The selected CSV defaults to `/data/Movielist.csv` inside the container. To select another file, place it in `data/raw/` and set `MOVIES_CSV=/data/name.csv` for Compose commands. Each worker imports the complete CSV at startup. The service becomes healthy after the readiness route can read the imported database.
 
 ```sh
 docker compose logs --tail=100 app
@@ -33,7 +33,7 @@ docker compose run --rm --no-deps app ./vendor/bin/pint --test
 docker compose run --rm --no-deps app ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 ```
 
-The integration suite uses the supplied CSV, an alternative fixture, and invalid input. Tests are integration tests only. The full challenge requirements and response format are in [challenge requirements](docs/requirements/challenge.md). See the [implementation report](docs/engineering/runnable-local-application-report.md) for exact observed results and limits.
+The integration suite uses the supplied CSV, alternative datasets, and invalid input. It covers interval ties, row order, duplicate winning years, and failed recovery. Tests are integration tests only. The full challenge requirements and response format are in [challenge requirements](docs/requirements/challenge.md). See the [implementation report](docs/engineering/runnable-local-application-report.md) for the earlier stage's evidence.
 
 ## Pull request CI
 

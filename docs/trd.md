@@ -80,6 +80,7 @@ The [Compose and CI stage plan](engineering/compose-and-ci-stage-plan.md) define
 - **Formatter:** Laravel Pint.
 - **Static analysis:** PHPStan with Larastan, initially at level 5. Raise the level only after reviewing its results.
 - **Naming conventions:** Follow the Laravel and PHP conventions established by the production scaffold; no custom naming scheme is defined.
+- **Readability:** Follow the [PHP readability guidelines](engineering/php-readability.md) for new or modified application code.
 
 ### Error handling
 

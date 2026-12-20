@@ -9,6 +9,7 @@ The reviewer may read files and run validation commands. It does not edit applic
 ## Review procedure
 
 1. Confirm the diff matches the stage scope and preserves unrelated work.
+   Apply the [PHP readability guidelines](php-readability.md) to new or modified application code.
 2. Trace each acceptance criterion to implementation and observable evidence.
 3. Run applicable checks from [quality-gates.md](quality-gates.md), including integration tests and real runtime checks when the stage changes startup, worker lifecycle, database initialization, or packaging.
 4. Inspect correctness cases that automated checks might miss, especially alternate CSV datasets, row ordering, producer ties, and API response shape when relevant to the stage.
