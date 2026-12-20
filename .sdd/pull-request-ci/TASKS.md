@@ -18,4 +18,4 @@ Execute in order. Record changed files, commands, observed results, and unrun ch
 - T02: Complete. The workflow passed actionlint v1.7.12, local Compose checks, and GitHub Actions validation. Commands and results are in the [verification record](../../docs/engineering/pull-request-ci-verification.md).
 - T03: Complete. `PR quality gate` is required on `main`, including for administrators.
 - T04: Complete. Four separate PRs exercised documentation-only, passing code, mixed, and deliberately failing code paths. The failing PR remains open and blocked. Links and job results are in the verification record.
-- T05: Documentation updated from observed results. Independent review of the final commit is pending.
+- T05: Documentation updated from observed results. The owner waived independent review for this sole-maintainer repository; no independent Pass or Fail review occurred. This is an owner-approved exception to the original completion evidence.
