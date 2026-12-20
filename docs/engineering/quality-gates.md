@@ -1,6 +1,6 @@
 # Quality Gates
 
-The stage plan selects relevant checks from this matrix and states why any check is inapplicable. The pull request workflow is committed, and its Compose commands passed locally. GitHub Actions execution and branch protection still require verification; see the [CI verification record](pull-request-ci-verification.md).
+The stage plan selects relevant checks from this matrix and states why any check is inapplicable. The pull request workflow passed its local Compose checks and the passing GitHub Actions scenarios. A deliberately failing integration test failed `PR quality gate` and left its PR blocked by the required check on `main`. See the [CI verification record](pull-request-ci-verification.md).
 
 | Control | Local reviewer | Pull request CI | Owner |
 | --- | --- | --- | --- |

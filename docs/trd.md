@@ -11,7 +11,7 @@ This document records the global technical direction for the production Razzie A
 | Main framework | Laravel 13, following the tested spike framework line |
 | Database | Embedded SQLite, strictly in memory |
 | Build tools | Docker Compose for local execution; a production image is not yet defined |
-| CI | GitHub Actions pull request workflow committed; local Compose checks passed, but GitHub Actions runs and required branch protection remain unverified |
+| CI | GitHub Actions pull request workflow verified on documentation-only, passing code, mixed, and deliberately failing code PRs; `PR quality gate` is required on `main` |
 | Package manager | Composer; application dependency versions are locked in `app/composer.lock` |
 
 The spike's observed versions and commands are recorded in its [evidence summary](../experiments/sqlite-octane-frankenphp/evidence/summary.md). Its application and lockfile are experimental inputs, not the production application.
