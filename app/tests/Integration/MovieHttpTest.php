@@ -38,4 +38,34 @@ class MovieHttpTest extends TestCase
             ->assertStatus(503)
             ->assertExactJson(['error' => 'Service unavailable']);
     }
+
+    public function test_supplied_csv_filters_preserve_source_values(): void
+    {
+        $all = $this->getJson('/api/movies')->assertOk()->json();
+        $winners = $this->getJson('/api/movies?winner=yes')->assertOk()->json();
+        $nonWinners = $this->getJson('/api/movies?winner=no')->assertOk()->json();
+
+        $this->assertCount(206, $all);
+        $this->assertCount(42, $winners);
+        $this->assertCount(164, $nonWinners);
+        $this->assertSame(['id', 'year', 'title', 'studios', 'producers', 'winner'], array_keys($all[0]));
+        $this->assertSame('Can\'t Stop the Music', $all[0]['title']);
+        $this->assertSame('yes', $winners[0]['winner']);
+        $this->assertSame('', $nonWinners[0]['winner']);
+        $this->assertSame($all, collect(array_merge($winners, $nonWinners))->sortBy('id')->values()->all());
+    }
+
+    public function test_filters_handle_empty_results_and_invalid_values(): void
+    {
+        config(['movies.csv_path' => base_path('tests/Fixtures/non-winners.csv')]);
+        DB::disconnect('sqlite');
+        $all = $this->getJson('/api/movies')->assertOk()->json();
+        $this->assertCount(2, $all);
+        $this->assertSame([], $this->getJson('/api/movies?winner=yes')->assertOk()->json());
+        $this->assertCount(2, $this->getJson('/api/movies?winner=no')->assertOk()->json());
+
+        foreach (['winner=', 'winner=YES', 'winner[]=yes'] as $query) {
+            $this->getJson('/api/movies?'.$query)->assertStatus(422)->assertJsonStructure(['message', 'errors']);
+        }
+    }
 }

@@ -68,6 +68,10 @@ jobs:
             python3 -c 'import json, sys; data = json.load(sys.stdin); assert isinstance(data, dict) and data.get("status") == "ready"'
           curl --fail --silent --show-error "http://127.0.0.1:$port/api/movies" |
             python3 -c 'import json, sys; data = json.load(sys.stdin); assert isinstance(data, list) and data and all(isinstance(movie, dict) and isinstance(movie.get("year"), int) for movie in data)'
+          curl --fail --silent --show-error "http://127.0.0.1:$port/api/movies?winner=yes" |
+            python3 -c 'import json, sys; data = json.load(sys.stdin); assert len(data) == 42 and all(movie["winner"] == "yes" for movie in data)'
+          curl --fail --silent --show-error "http://127.0.0.1:$port/api/movies?winner=no" |
+            python3 -c 'import json, sys; data = json.load(sys.stdin); assert len(data) == 164 and all(movie["winner"] == "" for movie in data)'
           curl --fail --silent --show-error "http://127.0.0.1:$port/api/producers/award-intervals" |
             python3 -c 'import json, sys; data = json.load(sys.stdin); assert set(data) == {"min", "max"}; assert all(isinstance(data[key], list) for key in ("min", "max")); assert all(set(item) == {"producer", "interval", "previousWin", "followingWin"} for key in ("min", "max") for item in data[key])'
       - name: Service logs on failure
