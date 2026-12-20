@@ -1,6 +1,6 @@
 # Razzie Awards API Challenge
 
-This repository contains the first runnable local application stage. It serves imported movie records from a worker-local SQLite database in memory. The award-interval endpoint, remaining resources, and CI belong to later stages.
+This repository contains the first runnable local application stage. It serves imported movie records from a worker-local SQLite database in memory. The award-interval endpoint and remaining resources belong to later stages. A pull request CI workflow is present but has not yet been verified on GitHub Actions.
 
 ## Requirements
 
@@ -34,3 +34,7 @@ docker compose run --rm --no-deps app ./vendor/bin/phpstan analyse --no-progress
 ```
 
 The integration suite uses the supplied CSV, an alternative fixture, and invalid input. Tests are integration tests only. The full challenge requirements and response format are in [challenge requirements](docs/requirements/challenge.md). See the [implementation report](docs/engineering/runnable-local-application-report.md) for exact observed results and limits.
+
+## Pull request CI
+
+The [pull request workflow](.github/workflows/pr-ci.yml) targets `main`. It classifies a PR as documentation-only when every changed file is under `docs/` or `.sdd/`, or is `README.md`. Other PRs run the Compose build, integration tests, Pint, PHPStan, and live HTTP checks. GitHub Actions runs exercised the documentation-only, passing code, mixed, and deliberately failing code paths. `PR quality gate` is required by the `main` branch protection rule, including for administrators. The failing verification PR remains unmerged. The corrected workflow ran on the code PR; the other scenarios ran the workflow currently on `main`. See the [CI verification record](docs/engineering/pull-request-ci-verification.md) for links and limits.

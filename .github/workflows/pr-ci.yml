@@ -31,7 +31,7 @@ jobs:
           set -euo pipefail
           application=false
           count=0
-          git diff --name-only -z "$BASE_SHA" "$HEAD_SHA" > "$RUNNER_TEMP/changed.paths"
+          git diff --name-only -z "$BASE_SHA...$HEAD_SHA" > "$RUNNER_TEMP/changed.paths"
           while IFS= read -r -d '' path; do
             count=$((count + 1))
             case "$path" in
@@ -64,8 +64,10 @@ jobs:
           set -euo pipefail
           docker compose up -d --wait --wait-timeout 120
           port=$(docker compose port app 8080 | awk -F: '{print $NF}')
-          curl --fail --silent --show-error "http://127.0.0.1:$port/ready" | grep '"status":"ready"' > /dev/null
-          curl --fail --silent --show-error "http://127.0.0.1:$port/api/movies" | grep '"year"' > /dev/null
+          curl --fail --silent --show-error "http://127.0.0.1:$port/ready" |
+            python3 -c 'import json, sys; data = json.load(sys.stdin); assert isinstance(data, dict) and data.get("status") == "ready"'
+          curl --fail --silent --show-error "http://127.0.0.1:$port/api/movies" |
+            python3 -c 'import json, sys; data = json.load(sys.stdin); assert isinstance(data, list) and data and all(isinstance(movie, dict) and isinstance(movie.get("year"), int) for movie in data)'
       - name: Service logs on failure
         if: failure()
         run: docker compose logs --no-color --tail=100
