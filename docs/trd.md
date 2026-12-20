@@ -11,7 +11,7 @@ This document records the global technical direction for the production Razzie A
 | Main framework | Laravel 13, following the tested spike framework line |
 | Database | Embedded SQLite, strictly in memory |
 | Build tools | Docker Compose for local execution; a production image is not yet defined |
-| CI | Planned GitHub Actions pull request checks using the local Compose service; not yet implemented |
+| CI | GitHub Actions pull request workflow committed; local Compose checks passed, but GitHub Actions runs and required branch protection remain unverified |
 | Package manager | Composer; application dependency versions are locked in `app/composer.lock` |
 
 The spike's observed versions and commands are recorded in its [evidence summary](../experiments/sqlite-octane-frankenphp/evidence/summary.md). Its application and lockfile are experimental inputs, not the production application.
@@ -73,7 +73,7 @@ No external API or infrastructure service is required to serve requests. The ver
 | Strategy | Integration tests only; exercise HTTP behavior and imported data. Use real HTTP runtime checks for lifecycle-sensitive changes. |
 
 The local container integration command is `docker compose run --rm --no-deps app php artisan test --no-ansi`. Formatting uses `docker compose run --rm --no-deps app ./vendor/bin/pint --test`; static analysis uses `docker compose run --rm --no-deps app ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G`. These commands use the Stage 1 Compose service and were executed for that stage. The image contains development dependencies because the same service is used for local and later CI checks; it is not a production deployment image.
-The [Compose and CI stage plan](engineering/compose-and-ci-stage-plan.md) defines the implementation order and evidence required before these commands can be recorded as verified.
+The [Compose and CI stage plan](engineering/compose-and-ci-stage-plan.md) defines the implementation order. The [CI verification record](engineering/pull-request-ci-verification.md) separates local results from pending GitHub Actions evidence.
 
 ### Code style
 

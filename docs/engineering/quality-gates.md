@@ -1,7 +1,6 @@
 # Quality Gates
 
-The stage plan selects relevant checks from this matrix and states why any check is inapplicable. Exact commands are added after the production application and CI workflow exist; successful execution must never be inferred from a plan.
-The [Compose and CI stage plan](compose-and-ci-stage-plan.md) assigns the initial runtime and automation work. Its CI checks are planned controls until a workflow run provides evidence.
+The stage plan selects relevant checks from this matrix and states why any check is inapplicable. The pull request workflow is committed, and its Compose commands passed locally. GitHub Actions execution and branch protection still require verification; see the [CI verification record](pull-request-ci-verification.md).
 
 | Control | Local reviewer | Pull request CI | Owner |
 | --- | --- | --- | --- |
