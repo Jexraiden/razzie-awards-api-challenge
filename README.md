@@ -1,6 +1,6 @@
 # Razzie Awards API Challenge
 
-This repository serves imported movie records and producer award intervals from a worker-local SQLite database in memory. Dedicated nominee and winner resources belong to later stages.
+This repository serves imported movie records and producer award intervals from a worker-local SQLite database in memory. The movie listing supports explicit winner and non-winning nominee filters.
 
 ## Requirements
 
@@ -15,6 +15,8 @@ docker compose port app 8080
 ```
 
 Use the host and port printed by the last command for `GET /ready`, `GET /api/movies`, and `GET /api/producers/award-intervals`. The interval endpoint returns `min` and `max` arrays containing every producer interval tied for the global minimum or maximum. Entries contain `producer`, `interval`, `previousWin`, and `followingWin`, ordered by producer name and then winning years. Compose publishes only on loopback, with an ephemeral host port. The selected CSV defaults to `/data/Movielist.csv` inside the container. To select another file, place it in `data/raw/` and set `MOVIES_CSV=/data/name.csv` for Compose commands. Each worker imports the complete CSV at startup. The service becomes healthy after the readiness route can read the imported database.
+
+`GET /api/movies` lists all films in CSV import order. Use `?winner=yes` for winners or `?winner=no` for nominees that did not win. Both filtered responses retain the same movie fields. An invalid filter returns JSON HTTP 422.
 
 ```sh
 docker compose logs --tail=100 app
