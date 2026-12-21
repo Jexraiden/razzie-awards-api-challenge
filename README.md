@@ -14,9 +14,8 @@ docker compose up -d --wait --wait-timeout 120
 docker compose port app 8080
 ```
 
-Use the host and port printed by the last command for the primary query `GET /api/producer-award-intervals` and readiness check `GET /ready`. The auxiliary `GET /api/movies` query lists imported films. The interval endpoint returns `min` and `max` arrays containing every producer interval tied for the global minimum or maximum. Entries contain `producer`, `interval`, `previousWin`, and `followingWin`, ordered by producer name and then winning years. Compose publishes only on loopback, with an ephemeral host port. The selected CSV defaults to `/data/Movielist.csv` inside the container. To select another file, place it in `data/raw/` and set `MOVIES_CSV=/data/name.csv` for Compose commands. Each worker imports the complete CSV at startup. The service becomes healthy after the readiness route can read the imported database.
+Use the host and port printed by the last command for the primary query `GET /api/producer-award-intervals` and readiness check `GET /ready`. The interval endpoint returns `min` and `max` arrays containing every producer interval tied for the global minimum or maximum. Entries contain `producer`, `interval`, `previousWin`, and `followingWin`, ordered by producer name and then winning years. Compose publishes only on loopback, with an ephemeral host port. The selected CSV defaults to `/data/Movielist.csv` inside the container. To select another file, place it in `data/raw/` and set `MOVIES_CSV=/data/name.csv` for Compose commands. Each worker imports the complete CSV at startup. The service becomes healthy after the readiness route can read the imported database.
 
-`GET /api/movies` lists all films in CSV import order. Use `?winner=yes` for winners or `?winner=no` for nominees that did not win. Both filtered responses retain the same movie fields. An invalid filter returns JSON HTTP 422.
 
 ```sh
 docker compose logs --tail=100 app
