@@ -7,9 +7,14 @@ use Tests\TestCase;
 
 class AwardIntervalsHttpTest extends TestCase
 {
+    public function test_retired_route_returns_not_found(): void
+    {
+        $this->getJson('/api/producers/award-intervals')->assertNotFound();
+    }
+
     public function test_supplied_csv_matches_expected_intervals(): void
     {
-        $this->getJson('/api/producers/award-intervals')->assertOk()->assertExactJson([
+        $this->getJson('/api/producer-award-intervals')->assertOk()->assertExactJson([
             'min' => [['producer' => 'Joel Silver', 'interval' => 1, 'previousWin' => 1990, 'followingWin' => 1991]],
             'max' => [['producer' => 'Matthew Vaughn', 'interval' => 13, 'previousWin' => 2002, 'followingWin' => 2015]],
         ]);
@@ -131,10 +136,10 @@ class AwardIntervalsHttpTest extends TestCase
 
     public function test_endpoint_recovers_after_a_failed_rebuild_when_valid_input_returns(): void
     {
-        $this->getJson('/api/producers/award-intervals')->assertOk();
+        $this->getJson('/api/producer-award-intervals')->assertOk();
         DB::disconnect('sqlite');
         config(['movies.csv_path' => base_path('tests/Fixtures/invalid.csv')]);
-        $this->getJson('/api/producers/award-intervals')->assertStatus(503);
+        $this->getJson('/api/producer-award-intervals')->assertStatus(503);
 
         $entry = ['producer' => 'Alice', 'interval' => 3, 'previousWin' => 2000, 'followingWin' => 2003];
         $this->assertSame(['min' => [$entry], 'max' => [$entry]], $this->responseFor([
@@ -145,10 +150,10 @@ class AwardIntervalsHttpTest extends TestCase
 
     public function test_failed_recovery_returns_safe_503(): void
     {
-        $this->getJson('/api/producers/award-intervals')->assertOk();
+        $this->getJson('/api/producer-award-intervals')->assertOk();
         DB::disconnect('sqlite');
         config(['movies.csv_path' => base_path('tests/Fixtures/invalid.csv')]);
-        $this->getJson('/api/producers/award-intervals')->assertStatus(503)->assertExactJson(['error' => 'Service unavailable']);
+        $this->getJson('/api/producer-award-intervals')->assertStatus(503)->assertExactJson(['error' => 'Service unavailable']);
     }
 
     /** @param list<string> $rows */
@@ -166,7 +171,7 @@ class AwardIntervalsHttpTest extends TestCase
             }
             config(['movies.csv_path' => $path]);
 
-            return $this->getJson('/api/producers/award-intervals')->assertOk()->json();
+            return $this->getJson('/api/producer-award-intervals')->assertOk()->json();
         } finally {
             unlink($path);
         }

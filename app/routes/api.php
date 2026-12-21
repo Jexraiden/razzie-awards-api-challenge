@@ -6,4 +6,4 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/movies', MovieIndexController::class);
 
-Route::get('/producers/award-intervals', AwardIntervalsController::class);
+Route::get('/producer-award-intervals', AwardIntervalsController::class);
