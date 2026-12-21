@@ -2,20 +2,20 @@
 
 ## Scope and sources
 
-This design covers the local application required by the [challenge](requirements/challenge.md). It supports reading Worst Picture nominees and winners and obtaining the shortest and longest intervals between consecutive wins by producer. A separate future design may consider a scaled production deployment. The [TRD](trd.md) defines the global stack and conventions; [ADR 001](adr/001-octane-sqlite-in-memory.md) defines the worker database lifecycle.
+This design describes the delivered local application for the [challenge](requirements/challenge.md). It imports Worst Picture nominees and winners from CSV and exposes the shortest and longest intervals between consecutive wins by producer. The challenge's introductory description mentions reading the movie list, while its specified API response is the interval result. The delivered API exposes that result; the former movie listing route was retired under [PRD 002](prds/002-retire-movie-listing-route.md). This records the project's scope interpretation, not an official interpretation by the evaluator. The [TRD](trd.md) defines the global stack and conventions; [ADR 001](adr/001-octane-sqlite-in-memory.md) defines the worker database lifecycle. A future production deployment has a separate design scope.
 
-The production application lives in `app/` and runs locally through Docker Compose. It is a public, read-only REST API. The original CSV in `data/raw/Movielist.csv` remains unchanged. The CSV path is configurable so integration tests and local runs can use alternative datasets with the same schema and producer-separator convention.
+The delivered application lives in `app/` and runs locally through Docker Compose. It is a public, read-only REST API. The original CSV in `data/raw/Movielist.csv` remains unchanged. The CSV path is configurable so integration tests and local runs can use alternative datasets with the same schema and producer-separator convention.
 
 ## Component responsibilities
 
 | Component | Responsibility |
 | --- | --- |
-| HTTP layer | Present read-only nominee and winner resources and the required interval result as JSON. |
+| HTTP layer | Expose `GET /api/producer-award-intervals` as JSON and `GET /ready` for readiness. The retired `/api/movies` and `/api/producers/award-intervals` routes are unavailable. |
 | CSV importer | Validate the full input, preserve source values, identify individual producers, and populate the worker's database. |
 | Worker database lifecycle | Initialize SQLite in memory before serving requests, detect a recreated connection, and rebuild before handling a dynamic request. |
 | Award query logic | Read winning films, derive distinct winning years for each producer, and calculate consecutive intervals and global extrema. |
 
-These are responsibility boundaries, not prescribed classes, tables, or route names.
+These are the delivered responsibility boundaries.
 
 ## Data flow and integrity
 
@@ -23,9 +23,7 @@ These are responsibility boundaries, not prescribed classes, tables, or route na
 flowchart LR
     CSV[Versioned CSV] --> Validate[Validate complete input]
     Validate --> Import[Import into worker-local SQLite memory]
-    Import --> Reads[Read-only nominee and winner queries]
     Import --> Awards[Producer award intervals]
-    Reads --> JSON[JSON responses]
     Awards --> JSON
 ```
 
@@ -47,8 +45,8 @@ The result entries follow the exact field names and shape in the [challenge resp
 
 ## Verification boundaries
 
-Use PHPUnit integration tests to check nominee and winner reads, the required interval response, ties, reversed CSV row order, multiple producers, duplicate wins in one year, the empty and single-interval cases, and invalid input. The supplied CSV and independent synthetic fixtures provide separate evidence. Framework HTTP tests verify application behavior; real HTTP checks against Docker Compose are also required for startup, recycling, connection recreation, and failed recovery because framework tests do not exercise the Octane worker lifecycle. The [review contract](engineering/review-contract.md) and [quality gates](engineering/quality-gates.md) govern the local reviewer and CI.
+The PHPUnit integration tests check the required interval response, ties, reversed CSV row order, multiple producers, duplicate wins in one year, the empty and single-interval cases, invalid input, and the retired routes' HTTP 404 responses. The supplied CSV and independent synthetic fixtures provide separate evidence. Framework HTTP tests verify application behavior; real HTTP checks against Docker Compose are also required for startup, recycling, connection recreation, and failed recovery because framework tests do not exercise the Octane worker lifecycle. The [review contract](engineering/review-contract.md) and [quality gates](engineering/quality-gates.md) govern the local reviewer and CI.
 
 ## Design limits
 
-This design does not prescribe endpoint paths, pagination, internal tables, or class names; those belong in the implementation specification. It does not define throughput, availability targets, deployment topology, or a production image. The isolated spike supports the accepted lifecycle decision but did not test the final award calculation. The production application must validate that calculation with integration tests and datasets beyond the original CSV.
+This design describes the delivered local system and does not define throughput or availability targets, deployment topology, or a production image. The isolated spike supports the accepted lifecycle decision; the delivered application's integration tests validate award calculations with the supplied CSV and alternative datasets.
