@@ -31,7 +31,7 @@ class MovieHttpTest extends TestCase
         config(['movies.csv_path' => base_path('tests/Fixtures/invalid-producer.csv')]);
         DB::disconnect('sqlite');
 
-        $this->getJson('/api/producers/award-intervals')
+        $this->getJson('/api/producer-award-intervals')
             ->assertStatus(503)
             ->assertExactJson(['error' => 'Service unavailable']);
         $this->getJson('/api/movies')
