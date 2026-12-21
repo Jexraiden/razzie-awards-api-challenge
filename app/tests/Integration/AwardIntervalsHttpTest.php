@@ -156,6 +156,16 @@ class AwardIntervalsHttpTest extends TestCase
         $this->getJson('/api/producer-award-intervals')->assertStatus(503)->assertExactJson(['error' => 'Service unavailable']);
     }
 
+    public function test_invalid_producer_rejects_entire_csv(): void
+    {
+        config(['movies.csv_path' => base_path('tests/Fixtures/invalid-producer.csv')]);
+        DB::disconnect('sqlite');
+
+        $this->getJson('/api/producer-award-intervals')
+            ->assertStatus(503)
+            ->assertExactJson(['error' => 'Service unavailable']);
+    }
+
     /** @param list<string> $rows */
     private function responseFor(array $rows, bool $disconnect = true): array
     {
