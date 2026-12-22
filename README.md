@@ -68,7 +68,7 @@ The [runtime spike](docs/spikes/001-sqlite-in-memory.md) tested whether worker-l
 | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | [Challenge requirements](docs/requirements/challenge.md)                   | The challenge statement, constraints, and required response format.                                 |
 | [Project context](docs/project-context.md)                                 | The project goals, scope, and background.                                                           |
-| [System design](docs/system-design-challenge.md)                           | The application architecture and runtime design.                                                    |
+| [System design](docs/system-design-challenge.md)                           | The delivered architecture and [proposed production deployment](docs/system-design-challenge.md#proposed-production-deployment), including a path for addressing latency if needed. |
 | [Technical requirements (TRD)](docs/trd.md)                                | Implementation requirements and technical acceptance criteria.                                      |
 | [Product requirements (PRDs)](docs/prds/README.md)                         | Requirements for later API changes, including route simplification and movie listing retirement.    |
 | [Specifications and tasks](.sdd/README.md)                                 | Slice-level specifications, implementation plans, and task lists.                                   |
