@@ -50,3 +50,32 @@ The PHPUnit integration tests check the required interval response, ties, revers
 ## Design limits
 
 This design describes the delivered local system and does not define throughput or availability targets, deployment topology, or a production image. The isolated spike supports the accepted lifecycle decision; the delivered application's integration tests validate award calculations with the supplied CSV and alternative datasets.
+
+## Proposed production deployment
+
+This section is a proposal for a small, public, read-only API consumed by a website. It has not been implemented or validated as a production deployment. The starting point is a managed container service with a small number of replicas and room to scale horizontally. Keep the application and a fixed CSV version together in each release image so every worker in that release imports identical data. Publish CSV changes as new releases. Decide whether the brief overlap of old and new replicas during rollout is acceptable before choosing a rollout strategy.
+
+```mermaid
+flowchart LR
+    Browser[Website or API client] --> Router[Public HTTPS router]
+    Router -->|Traffic after readiness| Replicas
+
+    subgraph Service[Managed container service]
+        Replicas[Application replicas]
+        Replicas --> Workers[Octane workers]
+        Database[Worker-local SQLite in memory]
+        Replicas -->|GET /ready| Readiness[Readiness check]
+    end
+
+    Release[Versioned release image with CSV] -->|Deploy same version| Replicas
+    Workers -->|Import on startup or recovery| Database
+    Replicas -->|Logs and metrics| Monitoring[Platform monitoring and alerts]
+    OpenAPI[Versioned OpenAPI description] --> Docs[Interactive API documentation]
+    Browser -.-> Docs
+```
+
+Each worker must finish its import before receiving traffic. Use `/ready` to gate traffic and allow enough startup time for the measured import duration. New replicas add capacity only after importing their own copy, so autoscaling cannot remove an immediate traffic spike. Set a minimum replica count and scaling thresholds from observed traffic and startup measurements. The existing local spike does not establish production capacity or import time for larger CSV files.
+
+Start without a shared response cache: the query already reads worker-local memory, and no production latency target or measurement justifies another service. If latency becomes a problem, measure endpoint duration and request volume first, then profile CSV import separately from request-time database checks and interval calculation. Improve the measured bottleneck and retest with representative data and concurrent traffic. Consider an in-process cache for repeated results only if it materially reduces request cost; tie cached values to the CSV release version and clear them on worker restart. Consider a shared cache such as Redis only if cross-replica reuse provides a measured benefit that outweighs its operating cost and failure modes.
+
+Maintain a versioned OpenAPI description of the public routes and responses, reviewed against the implementation and tests. An interactive documentation page can use that description; public read-only routes do not require an API token. Send structured application logs to the hosting platform, including import and recovery failures and the CSV release version. Monitor startup and import duration, readiness failures, HTTP 503 responses, endpoint latency, and worker restarts. Add a small dashboard and alerts when operating the deployed service. Before production rollout, define acceptable latency, availability, CSV size and update frequency, and whether mixed release responses during rollout are acceptable.
